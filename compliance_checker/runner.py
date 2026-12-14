@@ -72,6 +72,7 @@ class ComplianceChecker:
         if isinstance(output_format, str):
             output_format = [output_format]
 
+        errors_occurred = False
         for loc in locs:  # loop through each dataset and run specified checks
             ds = cs.load_dataset(loc)
 
@@ -88,6 +89,8 @@ class ComplianceChecker:
                 )
             else:
                 score_dict[loc] = score_groups
+            if cls.check_errors(score_groups, verbose):
+                errors_occurred = True
 
         # define a score limit to truncate the output to the strictness level
         # specified by the user
@@ -126,8 +129,6 @@ class ComplianceChecker:
 
             else:
                 raise TypeError(f"Invalid format {out_fmt}")
-
-            errors_occurred = cls.check_errors(score_groups, verbose)
 
         return (
             all(cs.passtree(groups, limit) for groups in all_groups),
